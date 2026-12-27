@@ -215,8 +215,8 @@ button,input{font:inherit;color:inherit} button{cursor:pointer} :focus-visible{o
         <li>Дорожки под деревьями видны плохо, маршрут там примерный. Служебная зона в маршруты не входит. Время: 4,5 км/ч.</li>
         <li>GPS работает в Safari и Chrome (HTTPS или 127.0.0.1). Координаты никуда не отправляются.</li>
       </ul>
-      <p><small>Спутник: Esri World Imagery (Esri, Maxar, Earthstar Geographics).</small></p>
-      <p><small>Сборка 27.12.2026 №3</small></p>
+      <p><small>Спутник: Esri World Imagery (Esri, Maxar, Earthstar Geographics), до 1,2 м на пиксель.</small></p>
+      <p><small>Сборка 27.12.2026 №4</small></p>
       <p><claude-share></claude-share></p>
     </div>
   </div>
@@ -609,7 +609,10 @@ let sat = null;
 $('btn-layer').addEventListener('click', () => {
   if (sat) { sat.remove(); sat = null; map.getContainer().classList.remove('sat'); $('btn-layer').setAttribute('aria-pressed', 'false'); return; }
   let ok = 0, bad = 0;
-  sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom: 17, maxZoom: 22, minZoom: 14})
+  // Esri has no tiles deeper than level 17 for this island (its tile index says so): about 1.2 m per pixel.
+  // On dense screens ask for tiles one level deeper than the map zoom and draw them at half size, so the overview uses level 17 too.
+  const dense = L.Browser.retina;
+  sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {detectRetina: true, maxNativeZoom: dense ? 16 : 17, maxZoom: 23, minZoom: 14})
     .on('tileload', () => { ok++; }).on('tileerror', () => { bad++; }).addTo(map);
   map.getContainer().classList.add('sat'); $('btn-layer').setAttribute('aria-pressed', 'true');
   const layer = sat;
